@@ -1,0 +1,100 @@
+# ============================================================
+#  红果去广告 · 短剧 + 漫剧（Egern 模块 · 基础版）
+#  ----------------------------------------------------------
+#  覆盖：红果免费短剧（com.phoenix.video / com.phoenix.read）
+#        红果免费漫剧（com.kylin.read，原「咸柠免费短剧」）
+#
+#  两者同属红果品牌、同版本底座（7.4.7.x）、广告同走字节
+#  穿山甲（Pangle）SDK，所以域名层一套规则两边通用。
+#
+#  基础版：零 MITM、零证书、零脚本，纯域名拦截。
+#  导入即用，不会因为证书问题导致 App 打不开。
+#
+#  域名清单已逐条 DNS 实测（2026-12-12）：
+#  主域无 A 记录、子域有解析 → 说明是真实 SDK 域，非编造。
+#
+#  ⚠️ 规则顺序：客户端从上到下匹配第一条命中的规则。若主配置里有
+#     更靠前的宽泛规则（如 DOMAIN-SUFFIX,snssdk.com,DIRECT），会抢先
+#     命中导致本模块失效。请把本模块置于其之前。
+#     验证：Egern 请求记录 → 打开红果 → 看广告域是否显示 REJECT。
+# ============================================================
+
+name: "红果去广告 · 短剧+漫剧"
+description: "拦截红果免费短剧 / 红果免费漫剧的穿山甲广告 SDK、广告素材签名域与埋点上报。纯域名拦截，无需 MITM 与证书。"
+author: "杨思思"
+homepage: "https://github.com/deli99886-glitch/egern-hongguo-adblock"
+manual: "https://github.com/deli99886-glitch/egern-hongguo-adblock#readme"
+icon: "crown.fill"
+
+rules:
+
+  # ── 穿山甲 / Pangle 广告 SDK ────────────────────────────
+  # 一条 keyword 覆盖 pangolin-sdk-toutiao{,-b,1}.com、
+  # pangolin-dsp-toutiao{,-b}.com 及 api-access.* / log-api.* 等子域
+  - domain_keyword:
+      match: "pangolin"
+      policy: REJECT
+  - domain_suffix:
+      match: "pglstatp-toutiao.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pglstatp-toutiao-b.com"
+      policy: REJECT
+
+  # ── 广告素材签名域 ──────────────────────────────────────
+  # p3/p6/p9-ad-sign.byteimg.com，字节免费内容体系（番茄/红果）共用
+  - domain_keyword:
+      match: "-ad-sign.byteimg.com"
+      policy: REJECT
+
+  # ── 广告落地跳转 ────────────────────────────────────────
+  - domain:
+      match: "zlink.ugsdk.cn"
+      policy: REJECT
+
+  # ── 字节广告 API 子域 ───────────────────────────────────
+  # 只拦带 ads 前缀的子域，不碰 zijieapi.com 主域
+  - domain_regex:
+      match: "^ads[0-9]+-normal\\.zijieapi\\.com$"
+      policy: REJECT
+
+  # ── 埋点 / 上报 ─────────────────────────────────────────
+  - domain:
+      match: "mon.toutiaocloud.net"
+      policy: REJECT
+  - domain:
+      match: "mon.toutiaocloud.com"
+      policy: REJECT
+  - domain:
+      match: "i.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "i-lq.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "is.snssdk.com"
+      policy: REJECT
+  - domain:
+      match: "is-lq.snssdk.com"
+      policy: REJECT
+  - domain_keyword:
+      match: "applog.fqnovel.com"
+      policy: REJECT
+  - domain_keyword:
+      match: "-misc.fqnovel.com"
+      policy: REJECT
+
+  # ── 可选：广告监控 / 反作弊探针 ─────────────────────────
+  # 这两条未逐条实测，默认注释掉。开了如果发现 App 异常就删。
+  # - domain_suffix:
+  #     match: "admonitor.com"
+  #     policy: REJECT
+  # - domain_suffix:
+  #     match: "admaster.com.cn"
+  #     policy: REJECT
+
+# ── 说明：本模块只做 REJECT，不写 DIRECT ──────────────────
+# 正片 CDN（douyinvod.com）与 App API 主域（zijieapi.com、
+# snssdk.com）不在拦截列表里，所以自然走你主配置的路由。
+# 如果你的主配置把这些域指向了代理，红果会变慢——在本地配置里
+# 给它们加 DIRECT 即可，不要写进模块，避免影响其它字节 App。
