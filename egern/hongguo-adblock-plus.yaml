@@ -1,35 +1,16 @@
-# ============================================================
-#  红果去广告 · 短剧 + 漫剧（Egern 模块 · 进阶版 Plus）
-#  ----------------------------------------------------------
-#  = 基础版全部域名拦截
-#    + 广告接口改写（Map Local 返回空 JSON）
-#
-#  ⚠️ 本版需要 MITM + 安装并信任 CA 证书。
-#     证书没装好时改写规则不生效（不报错），域名拦截照常工作。
-#
-#  为什么基础版还不够：
-#    穿山甲 SDK 的广告域已整域拦掉，但红果自己的 API 也会下发广告
-#    （走 *.snssdk.com/api/ad/），域名层看不出异常——路径里才写着 ad。
-#    只有 MITM 才能看到路径。
-#
-#  ⚠️ 风险：*.snssdk.com 是字节 App 的主 API 域，解密它风险面较大。
-#     如果红果启用了证书固定（pinning），会表现为打不开 / 一直转圈，
-#     此时删掉 mitm 段，退回基础版即可。
-#
-#  验证 MITM 生效：Egern → 工具 → MITM → 确认 *.snssdk.com 在列表里，
-#  且证书已安装并在「证书信任设置」里打开。
-# ============================================================
+# 红果去广告（短剧 + 漫剧）进阶版 Plus
+# 基础版全部域名拦截 + 广告接口改写
+# 需要 MITM 和信任证书，证书没装好时只有域名拦截生效
+# 风险：解 snssdk.com 若遇证书固定会打不开，删掉 mitm 段退回基础版
 
-name: "红果去广告 · 短剧+漫剧 Plus"
-description: "基础版全部规则 + 广告接口改写（返回空 JSON）。需要 MITM 与信任证书；证书没装好时只有域名拦截生效。"
+name: "红果去广告 短剧漫剧 Plus"
+description: "基础版全部规则加广告接口改写返回空 JSON。需要 MITM 与信任证书。"
 author: "杨思思"
-homepage: "https://github.com/deli99886-glitch/egern-hongguo-adblock"
-manual: "https://github.com/deli99886-glitch/egern-hongguo-adblock#readme"
 icon: "crown.fill"
 
 rules:
 
-  # ── 穿山甲 / Pangle 广告 SDK ────────────────────────────
+  # 穿山甲广告 SDK
   - domain_keyword:
       match: "pangolin"
       policy: REJECT
@@ -40,22 +21,22 @@ rules:
       match: "pglstatp-toutiao-b.com"
       policy: REJECT
 
-  # ── 广告素材签名域 ──────────────────────────────────────
+  # 广告素材签名域
   - domain_keyword:
       match: "-ad-sign.byteimg.com"
       policy: REJECT
 
-  # ── 广告落地跳转 ────────────────────────────────────────
+  # 广告落地跳转
   - domain:
       match: "zlink.ugsdk.cn"
       policy: REJECT
 
-  # ── 字节广告 API 子域 ───────────────────────────────────
+  # 字节广告 API 子域
   - domain_regex:
       match: "^ads[0-9]+-normal\\.zijieapi\\.com$"
       policy: REJECT
 
-  # ── 埋点 / 上报 ─────────────────────────────────────────
+  # 埋点上报
   - domain:
       match: "mon.toutiaocloud.net"
       policy: REJECT
@@ -81,9 +62,7 @@ rules:
       match: "-misc.fqnovel.com"
       policy: REJECT
 
-# ── 广告接口改写：返回空 JSON ──────────────────────────────
-# 红果 API 下发广告的路径形如 https://<host>/api/ad/xxx
-# 命中后直接回 {}，客户端拿到空广告列表
+# 广告接口改写，命中后返回空 JSON
 url_rewrites:
   - match: '^https://[^/]+\.snssdk\.com/api/ad/'
     status_code: 200
@@ -91,7 +70,7 @@ url_rewrites:
       Content-Type: application/json
     body: '{}'
 
-# ── MITM ───────────────────────────────────────────────────
+# MITM 解密范围
 mitm:
   hostnames:
     includes:
